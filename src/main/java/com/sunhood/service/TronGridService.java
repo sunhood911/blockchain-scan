@@ -4,6 +4,7 @@ import com.alibaba.fastjson2.JSON;
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
 import com.sunhood.config.TronScanProperties;
+import com.sunhood.model.Chain;
 import com.sunhood.model.TransferEvent;
 import com.sunhood.util.TronAddressUtil;
 import lombok.extern.slf4j.Slf4j;
@@ -230,6 +231,7 @@ public class TronGridService {
             }
 
             return new TransferEvent(
+                    Chain.TRON,
                     TronAddressUtil.normalizeAddress(from),
                     TronAddressUtil.normalizeAddress(to),
                     amount,

@@ -1,5 +1,6 @@
 package com.sunhood.store;
 
+import com.sunhood.model.Chain;
 import com.sunhood.model.TransferEvent;
 import org.springframework.stereotype.Component;
 
@@ -28,10 +29,11 @@ public class TransferRecordStore {
         return new ArrayList<>(records);
     }
 
-    /** 按收款錢包地址查詢收款流水。Query collection flow records by recipient wallet address. */
-    public List<TransferEvent> listByWallet(String wallet) {
+    /** 按鏈與收款錢包過濾（參數均可空）。Filter by chain and/or wallet (both nullable). */
+    public List<TransferEvent> list(Chain chain, String wallet) {
         return records.stream()
-                .filter(e -> wallet.equals(e.getTo()))
+                .filter(e -> chain == null || chain == e.getChain())
+                .filter(e -> wallet == null || wallet.equals(e.getTo()))
                 .toList();
     }
 }

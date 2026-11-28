@@ -4,6 +4,7 @@ import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
 import com.sunhood.config.SolanaScanProperties;
 import com.sunhood.listener.TransferListener;
+import com.sunhood.model.Chain;
 import com.sunhood.model.TransferEvent;
 import com.sunhood.service.SolanaService;
 import com.sunhood.store.TransferRecordStore;
@@ -92,7 +93,7 @@ public class SolanaScanTask {
             long now = System.currentTimeMillis();
             // 1. 掃描目標 = 監聽錢包（過濾合法 Solana 地址）。
             // 1. Scan targets = watched wallets (filter valid Solana addresses).
-            List<String> systemWallets = watchWalletProvider.getWatchWallets().stream()
+            List<String> systemWallets = watchWalletProvider.getWatchWallets(Chain.SOLANA).stream()
                     .map(solanaService::normalizeAddress)
                     .filter(w -> w != null && solanaService.isValidAddress(w))
                     .distinct()
@@ -337,6 +338,7 @@ public class SolanaScanTask {
                 chainTs = entry.getLong("blockTime");
             }
             TransferEvent event = new TransferEvent(
+                    Chain.SOLANA,
                     extractFeePayer(txr.tx),
                     wallet,
                     amount,

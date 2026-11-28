@@ -11,11 +11,11 @@
         <relativePath/>
     </parent>
 
-    <groupId>com.tronscan</groupId>
+    <groupId>com.sunhood</groupId>
     <artifactId>blockchain-scan</artifactId>
     <version>0.0.1-SNAPSHOT</version>
     <name>Blockchain Scan</name>
-    <description>A minimal Tron (TRC20-USDT) chain watcher that polls TronGrid for USDT Transfer events
+    <description>A minimal blockchain watcher that polls TronGrid for USDT Transfer events
         and notifies a TransferListener when a watched wallet receives an incoming transfer.</description>
 
     <properties>

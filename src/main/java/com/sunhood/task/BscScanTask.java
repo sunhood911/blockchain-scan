@@ -2,6 +2,7 @@ package com.sunhood.task;
 
 import com.sunhood.config.BscScanProperties;
 import com.sunhood.listener.TransferListener;
+import com.sunhood.model.Chain;
 import com.sunhood.model.TransferEvent;
 import com.sunhood.service.BscService;
 import com.sunhood.store.TransferRecordStore;
@@ -69,7 +70,7 @@ public class BscScanTask {
         try {
             // 1. 監聽錢包（歸一小寫並過濾非法格式）。
             // 1. Watch wallets (normalize to lower-case and filter invalid format).
-            List<String> wallets = watchWalletProvider.getWatchWallets().stream()
+            List<String> wallets = watchWalletProvider.getWatchWallets(Chain.BSC).stream()
                     .map(bscService::normalizeAddress)
                     .filter(w -> w != null && bscService.isValidAddress(w))
                     .distinct()
@@ -130,6 +131,7 @@ public class BscScanTask {
                 }
                 Long blockTs = bscService.getBlockTimestamp(t.blockNumber);
                 TransferEvent event = new TransferEvent(
+                        Chain.BSC,
                         t.from,
                         t.to,
                         new BigDecimal(t.amount),

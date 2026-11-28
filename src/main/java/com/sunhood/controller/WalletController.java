@@ -1,8 +1,8 @@
 package com.sunhood.controller;
 
+import com.sunhood.model.Chain;
 import com.sunhood.model.TransferEvent;
 import com.sunhood.store.TransferRecordStore;
-import com.sunhood.util.TronAddressUtil;
 import com.sunhood.wallet.InMemoryWatchWalletProvider;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -16,8 +16,8 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 錢包相關接口：往錢包地址集合中新增地址、查詢錢包收款流水。
- * Wallet REST API: add addresses to the wallet address collection, and query wallet collection flow records.
+ * 錢包相關接口：按鏈新增錢包地址、按鏈查詢錢包收款流水。
+ * Wallet REST API: add wallet addresses per chain, and query collection flow records per chain.
  */
 @RestController
 @RequestMapping("/api")
@@ -33,34 +33,36 @@ public class WalletController {
     }
 
     /**
-     * 往錢包地址集合中新增（set）需要核銷的錢包地址。
-     * Adds (sets) wallet addresses to be watched into the wallet address collection.
+     * 往指定鏈的錢包地址集合中新增（set）需要核銷的錢包地址。
+     * Adds (sets) wallet addresses into the given chain's wallet address collection.
      * <p>
-     * 請求體為 JSON 字符串數組，例如 ["TAddr1", "TAddr2"]。
-     * Request body is a JSON string array, e.g. ["TAddr1", "TAddr2"].
+     * 請求體：{"chain":"TRON","wallets":["TAddr1","TAddr2"]}，chain 取值 TRON / BSC / SOLANA。
+     * Request body: {"chain":"TRON","wallets":["TAddr1","TAddr2"]}, where chain is TRON / BSC / SOLANA.
      */
     @PostMapping("/wallets")
-    public Map<String, Object> addWallets(@RequestBody List<String> wallets) {
-        watchWalletProvider.addWallets(wallets);
+    public Map<String, Object> addWallets(@RequestBody AddWalletsRequest request) {
+        Chain chain = request.chain();
+        watchWalletProvider.addWallets(chain, request.wallets());
         Map<String, Object> resp = new LinkedHashMap<>();
         resp.put("code", 0);
         resp.put("message", "ok");
-        resp.put("wallets", watchWalletProvider.getWatchWallets());
+        resp.put("chain", chain);
+        resp.put("wallets", watchWalletProvider.getWatchWallets(chain));
         return resp;
     }
 
     /**
-     * 查詢錢包收款流水信息（可選按收款錢包地址過濾）。
-     * Queries wallet collection (incoming-transfer) flow records (optionally filtered by wallet address).
+     * 查詢錢包收款流水信息（可按鏈、按收款錢包地址過濾，均可選）。
+     * Queries wallet collection (incoming-transfer) flow records (optional chain and/or wallet filter).
      *
-     * @param wallet 可選：收款錢包地址（base58 或 hex）。Optional: recipient wallet address (base58 or hex).
+     * @param chain  可選：鏈類型 TRON / BSC / SOLANA。Optional: chain type.
+     * @param wallet 可選：收款錢包地址（需與入庫時的歸一格式一致）。Optional: recipient wallet address (normalized form).
      */
     @GetMapping("/transfers")
-    public Map<String, Object> queryTransfers(@RequestParam(value = "wallet", required = false) String wallet) {
-        String normalized = TronAddressUtil.normalizeAddress(wallet);
-        List<TransferEvent> records = (normalized == null || normalized.isEmpty())
-                ? transferRecordStore.listAll()
-                : transferRecordStore.listByWallet(normalized);
+    public Map<String, Object> queryTransfers(@RequestParam(value = "chain", required = false) Chain chain,
+                                              @RequestParam(value = "wallet", required = false) String wallet) {
+        String w = (wallet == null || wallet.isBlank()) ? null : wallet.trim();
+        List<TransferEvent> records = transferRecordStore.list(chain, w);
         Map<String, Object> resp = new LinkedHashMap<>();
         resp.put("code", 0);
         resp.put("message", "ok");

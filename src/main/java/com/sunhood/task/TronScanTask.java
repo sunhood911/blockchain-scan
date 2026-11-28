@@ -2,6 +2,7 @@ package com.sunhood.task;
 
 import com.sunhood.config.TronScanProperties;
 import com.sunhood.listener.TransferListener;
+import com.sunhood.model.Chain;
 import com.sunhood.model.TransferEvent;
 import com.sunhood.service.TronGridService;
 import com.sunhood.store.TransferRecordStore;
@@ -218,7 +219,7 @@ public class TronScanTask {
     }
 
     private List<String> watchWallets() {
-        return watchWalletProvider.getWatchWallets().stream()
+        return watchWalletProvider.getWatchWallets(Chain.TRON).stream()
                 .map(TronAddressUtil::normalizeAddress)
                 .filter(Objects::nonNull)
                 .distinct()
