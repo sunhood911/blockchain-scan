@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<settings xmlns="http://apache.org"
+          xmlns:xsi="http://w3.org"
+          xsi:schemaLocation="http://apache.org https://apache.org">
+
+    <!-- 本地仓库存储路径，可根据你的系统自行修改 -->
+    <localRepository>E:/repository</localRepository>
+
+    <pluginGroups></pluginGroups>
+    <proxies></proxies>
+    <servers></servers>
+
+    <mirrors>
+        <!-- ============================================================
+             mirrorOf=central 的鏡像只有「第一個匹配」會生效，請只保留一個啟用、其餘註釋。
+             Only the FIRST matching mirror with mirrorOf=central takes effect;
+             keep exactly one enabled and comment out the rest.
+             海外用戶：用 Google 鏡像。中國大陸用戶：用阿里雲。不配置鏡像時默認即官方 Maven Central。
+             Overseas users: use the Google mirror. Mainland China users: use Aliyun.
+             With no mirror configured, the official Maven Central is used by default.
+             ============================================================ -->
+
+        <!-- （中國大陸）：阿里雲公共倉庫鏡像。Mainland China (enabled by default): Aliyun public mirror. -->
+        <mirror>
+            <id>aliyunmaven</id>
+            <mirrorOf>central</mirrorOf>
+            <name>阿里雲公共倉庫 / Aliyun Public</name>
+            <url>https://maven.aliyun.com/repository/public</url>
+        </mirror>
+
+        <!-- （全球）：Google Maven Central 鏡像。Overseas (global): Google Maven Central mirror. -->
+        <mirror>
+            <id>google-maven-central</id>
+            <mirrorOf>central</mirrorOf>
+            <name>Google Maven Central</name>
+            <url>https://maven-central.storage-download.googleapis.com/maven2</url>
+        </mirror>
+
+        <!-- （亞洲區域更快）：Google Maven Central Asia。Overseas (faster in Asia): Google Maven Central Asia. -->
+        <mirror>
+            <id>google-maven-central-asia</id>
+            <mirrorOf>central</mirrorOf>
+            <name>Google Maven Central Asia</name>
+            <url>https://maven-central-asia.storage-download.googleapis.com/maven2</url>
+        </mirror>
+
+        <!-- （歐洲區域）：Google Maven Central EU。Overseas (Europe): Google Maven Central EU. -->
+        <mirror>
+            <id>google-maven-central-eu</id>
+            <mirrorOf>central</mirrorOf>
+            <name>Google Maven Central EU</name>
+            <url>https://maven-central-eu.storage-download.googleapis.com/maven2</url>
+        </mirror>
+
+        <!-- 中國大陸備選：華為雲鏡像。Mainland China alternative: Huawei Cloud mirror. -->
+        <!--
+        <mirror>
+            <id>huaweicloud</id>
+            <mirrorOf>central</mirrorOf>
+            <name>華為雲 / huaweicloud maven</name>
+            <url>https://repo.huaweicloud.com</url>
+        </mirror>
+        -->
+    </mirrors>
+
+    <profiles>
+        <profile>
+
+        </profile>
+    </profiles>
+</settings>
