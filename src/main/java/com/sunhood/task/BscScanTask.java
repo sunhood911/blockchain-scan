@@ -36,13 +36,22 @@ public class BscScanTask {
     private final TransferRecordStore transferRecordStore;
     private final List<TransferListener> transferListeners;
 
-    /** 內存游標：已掃描區塊高度（含）；-1 = 未初始化。In-memory cursor: last scanned block (inclusive); -1 = uninitialized. */
+    /**
+     * 內存游標：已掃描區塊高度（含）；-1 = 未初始化。
+     * In-memory cursor: last scanned block (inclusive); -1 = uninitialized.
+     */
     private volatile long cursor = -1;
 
-    /** 下一輪允許掃描的時間（毫秒）；0=立即可掃。Earliest time the next round may scan (ms); 0 = immediately. */
+    /**
+     * 下一輪允許掃描的時間（毫秒）；0=立即可掃。
+     * Earliest time the next round may scan (ms); 0 = immediately.
+     */
     private volatile long nextScanNotBefore = 0;
 
-    /** 已處理交易哈希（去重）。Processed tx hashes (dedup). */
+    /**
+     * 已處理交易哈希（去重）。
+     * Processed tx hashes (dedup).
+     */
     private final Set<String> processedTxHashes = ConcurrentHashMap.newKeySet();
 
     public BscScanTask(BscService bscService,

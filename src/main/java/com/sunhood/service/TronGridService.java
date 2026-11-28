@@ -32,16 +32,28 @@ import java.util.List;
 @Service
 public class TronGridService {
 
-    /** USDT 小數位（TRC20）。USDT decimals (TRC20). */
+    /**
+     * USDT 小數位（TRC20）。
+     * USDT decimals (TRC20).
+     */
     private static final int USDT_DECIMALS = 6;
 
-    /** 事件單頁最大條數（TronGrid 上限 200）。Max events per page (TronGrid limit is 200). */
+    /**
+     * 事件單頁最大條數（TronGrid 上限 200）。
+     * Max events per page (TronGrid limit is 200).
+     */
     private static final int EVENTS_PAGE_LIMIT = 200;
 
-    /** 事件查詢 IO 異常（讀超時等）單頁最大嘗試次數。Max attempts per page for IO errors (read timeout, etc.). */
+    /**
+     * 事件查詢 IO 異常（讀超時等）單頁最大嘗試次數。
+     * Max attempts per page for IO errors (read timeout, etc.).
+     */
     private static final int EVENT_QUERY_MAX_ATTEMPTS = 3;
 
-    /** 事件查詢 IO 異常重試間隔（毫秒）。Retry interval in milliseconds for event-query IO errors. */
+    /**
+     * 事件查詢 IO 異常重試間隔（毫秒）。
+     * Retry interval in milliseconds for event-query IO errors.
+     */
     private static final long EVENT_QUERY_RETRY_DELAY_MS = 2_000L;
 
     private final RestTemplate restTemplate;
@@ -59,16 +71,29 @@ public class TronGridService {
     }
 
     /**
-     * 時間窗事件查詢結果。Time-window event query result.
+     * 時間窗事件查詢結果。
+     * Time-window event query result.
      */
     public static class TransferEventsResult {
-        /** 已拉取的轉賬事件（from/to/amount/txHash/timestamp）。Fetched transfer events (from/to/amount/txHash/timestamp). */
+        /**
+         * 已拉取的轉賬事件（from/to/amount/txHash/timestamp）。
+         * Fetched transfer events (from/to/amount/txHash/timestamp).
+         */
         public final List<TransferEvent> events = new ArrayList<>();
-        /** true=達到翻頁上限且可能仍有更多事件（調用方應從 maxTimestamp 繼續）。true=paging limit reached and more events may remain (caller should continue from maxTimestamp). */
+        /**
+         * true=達到翻頁上限且可能仍有更多事件（調用方應從 maxTimestamp 繼續）。
+         * true=paging limit reached and more events may remain (caller should continue from maxTimestamp).
+         */
         public boolean hasMore;
-        /** 已拉取事件中的最大 block_timestamp；無事件時等於傳入的 minTimestamp。Max block_timestamp among fetched events; equals the given minTimestamp when there are none. */
+        /**
+         * 已拉取事件中的最大 block_timestamp；無事件時等於傳入的 minTimestamp。
+         * Max block_timestamp among fetched events; equals the given minTimestamp when there are none.
+         */
         public long maxTimestamp;
-        /** 本次調用實際拉取的頁數（每頁上限 200），供掃描側過程日誌/耗時分析。Pages actually fetched in this call (200/page), for scan-side progress logging / latency analysis. */
+        /**
+         * 本次調用實際拉取的頁數（每頁上限 200），供掃描側過程日誌/耗時分析。
+         * Pages actually fetched in this call (200/page), for scan-side progress logging / latency analysis.
+         */
         public int pages;
 
         private TransferEventsResult(long minTimestamp) {
@@ -86,14 +111,19 @@ public class TronGridService {
      * 注意：order_by 必須顯式指定 asc——TronGrid 默認 desc（倒序），否則 fingerprint 翻頁方向與追趕方向相反，會跳過積壓區間。
      * Note: order_by must be explicitly asc — TronGrid defaults to desc; otherwise the fingerprint paging direction
      * is opposite to the catch-up direction and the backlog range would be skipped.
-     * min/max_block_timestamp 實測均為閉區間（≥ / ≤）。Both min/max_block_timestamp are inclusive (>= / <=).
+     * min/max_block_timestamp 實測均為閉區間（≥ / ≤）。
+     * Both min/max_block_timestamp are inclusive (>= / <=).
      * only_confirmed=true：只取已固化事件（約 19 塊 ≈ 57s），規避未固化交易回滾導致的入賬不一致。
      * only_confirmed=true: only take finalized events (~19 blocks ≈ 57s) to avoid inconsistent credits from reverted txs.
      *
-     * @param minTimestamp 起始時間（毫秒，閉區間 ≥）。Start time in ms (inclusive >=).
-     * @param maxTimestamp 截止時間（毫秒，閉區間 ≤），一般傳安全邊界（now - SAFETY_LAG）。End time in ms (inclusive <=), usually the safety boundary (now - SAFETY_LAG).
-     * @param maxPages     單次調用最多翻頁數（每頁 200 條）。Max pages per call (200 events/page).
-     * @return 查詢結果；null 表示查詢失敗（調用方應保留進度重試）。Query result; null means failure (caller should keep progress and retry).
+     * @param minTimestamp 起始時間（毫秒，閉區間 ≥）。
+     * Start time in ms (inclusive >=).
+     * @param maxTimestamp 截止時間（毫秒，閉區間 ≤），一般傳安全邊界（now - SAFETY_LAG）。
+     * End time in ms (inclusive <=), usually the safety boundary (now - SAFETY_LAG).
+     * @param maxPages     單次調用最多翻頁數（每頁 200 條）。
+     * Max pages per call (200 events/page).
+     * @return 查詢結果；null 表示查詢失敗（調用方應保留進度重試）。
+     * Query result; null means failure (caller should keep progress and retry).
      */
     public TransferEventsResult queryTransferEventsSince(long minTimestamp, long maxTimestamp, int maxPages) {
         TransferEventsResult result = new TransferEventsResult(minTimestamp);
@@ -193,8 +223,10 @@ public class TronGridService {
     }
 
     /**
-     * 解析單條 Transfer 事件。Parses a single Transfer event.
-     * TronGrid /v1/contracts/{contract}/events 返回格式。TronGrid /v1/contracts/{contract}/events response format:
+     * 解析單條 Transfer 事件。
+     * Parses a single Transfer event.
+     * TronGrid /v1/contracts/{contract}/events 返回格式。
+     * TronGrid /v1/contracts/{contract}/events response format:
      * { "block_number":123, "block_timestamp":1690000000000, "transaction_id":"...",
      *   "result":{ "from":"T...", "to":"T...", "value":"1000000" } }
      */
@@ -205,7 +237,8 @@ public class TronGridService {
                 return null;
             }
 
-            // 兼容命名鍵與索引鍵兩種格式。Support both named-key and indexed-key formats.
+            // 兼容命名鍵與索引鍵兩種格式。
+            // Support both named-key and indexed-key formats.
             String from = txResult.getString("from");
             if (from == null) {
                 from = txResult.getString("0");

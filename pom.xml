@@ -20,7 +20,8 @@
 
     <properties>
         <java.version>21</java.version>
-        <!-- 顯式固定編譯目標為 JDK 21（javac release 21：字節碼 + API 均按 21 校驗）。 Pin the compile target to JDK 21 (javac release 21: bytecode + API are both checked against 21). -->
+        <!-- 顯式固定編譯目標為 JDK 21（javac release 21：字節碼 + API 均按 21 校驗）。 -->
+        <!-- Pin the compile target to JDK 21 (javac release 21: bytecode + API are both checked against 21). -->
         <maven.compiler.release>21</maven.compiler.release>
         <lombok.version>1.18.42</lombok.version>
         <fastjson2.version>2.0.65</fastjson2.version>
@@ -32,13 +33,15 @@
             <artifactId>spring-boot-starter</artifactId>
         </dependency>
 
-        <!-- 引入 Web 支持：提供 REST API（內嵌 Tomcat），並用 RestTemplate 調用 TronGrid。 Web support: provides the REST API (embedded Tomcat) and uses RestTemplate to call TronGrid. -->
+        <!-- 引入 Web 支持：提供 REST API（內嵌 Tomcat），並用 RestTemplate 調用 TronGrid。 -->
+        <!-- Web support: provides the REST API (embedded Tomcat) and uses RestTemplate to call TronGrid. -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-web</artifactId>
         </dependency>
 
-        <!-- 高性能 JSON 解析（解析 TronGrid 返回體）。 High-performance JSON parsing (parses TronGrid responses). -->
+        <!-- 高性能 JSON 解析（解析 TronGrid 返回體）。 -->
+        <!-- High-performance JSON parsing (parses TronGrid responses). -->
         <dependency>
             <groupId>com.alibaba.fastjson2</groupId>
             <artifactId>fastjson2</artifactId>

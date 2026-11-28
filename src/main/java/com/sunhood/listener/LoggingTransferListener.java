@@ -30,7 +30,8 @@ public class LoggingTransferListener implements TransferListener {
      */
     @Override
     public void onTransfer(TransferEvent event) {
-        // 默認只打印流水信息；在此替換為你的業務邏輯處理。By default only prints the flow info; replace it with your own business logic here.
+        // 默認只打印流水信息；在此替換為你的業務邏輯處理。
+        // By default only prints the flow info; replace it with your own business logic here.
         log.info("[USDT incoming transfer] from={} to={} amount={} USDT txHash={} chainTime={}",
                 event.getFrom(),
                 event.getTo(),

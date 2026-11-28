@@ -28,7 +28,8 @@ public class InMemoryWatchWalletProvider implements WatchWalletProvider {
 
     @PostConstruct
     public void init() {
-        // 啟動時從配置初始化 TRON 錢包。Initialize TRON wallets from config at startup.
+        // 啟動時從配置初始化 TRON 錢包。
+        // Initialize TRON wallets from config at startup.
         addWallets(Chain.TRON, properties.getWatchWallets());
     }
 
@@ -37,7 +38,10 @@ public class InMemoryWatchWalletProvider implements WatchWalletProvider {
         return Set.copyOf(walletsByChain.computeIfAbsent(chain, k -> ConcurrentHashMap.newKeySet()));
     }
 
-    /** 新增一個指定鏈的錢包地址（僅 trim；各鏈任務自行歸一）。Add one wallet address for a chain (trim only). */
+    /**
+     * 新增一個指定鏈的錢包地址（僅 trim；各鏈任務自行歸一）。
+     * Add one wallet address for a chain (trim only).
+     */
     public void addWallet(Chain chain, String address) {
         String trimmed = address == null ? null : address.trim();
         if (trimmed != null && !trimmed.isEmpty()) {
@@ -45,7 +49,10 @@ public class InMemoryWatchWalletProvider implements WatchWalletProvider {
         }
     }
 
-    /** 批量新增指定鏈的錢包地址。Add multiple wallet addresses for a chain. */
+    /**
+     * 批量新增指定鏈的錢包地址。
+     * Add multiple wallet addresses for a chain.
+     */
     public void addWallets(Chain chain, Collection<String> addresses) {
         if (addresses == null) {
             return;
@@ -55,13 +62,19 @@ public class InMemoryWatchWalletProvider implements WatchWalletProvider {
         }
     }
 
-    /** 用給定的地址集合整體替換指定鏈。Replace the whole set for a chain. */
+    /**
+     * 用給定的地址集合整體替換指定鏈。
+     * Replace the whole set for a chain.
+     */
     public void setWallets(Chain chain, Collection<String> addresses) {
         walletsByChain.computeIfAbsent(chain, k -> ConcurrentHashMap.newKeySet()).clear();
         addWallets(chain, addresses);
     }
 
-    /** 移除指定鏈的一個錢包地址。Remove one wallet address for a chain. */
+    /**
+     * 移除指定鏈的一個錢包地址。
+     * Remove one wallet address for a chain.
+     */
     public boolean removeWallet(Chain chain, String address) {
         String trimmed = address == null ? null : address.trim();
         Set<String> set = walletsByChain.get(chain);

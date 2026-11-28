@@ -18,14 +18,20 @@ public class TransferRecordStore {
 
     private final List<TransferEvent> records = new CopyOnWriteArrayList<>();
 
-    /** 記錄一筆收款流水。Record one incoming-transfer flow. */
+    /**
+     * 記錄一筆收款流水。
+     * Record one incoming-transfer flow.
+     */
     public void add(TransferEvent event) {
         if (event != null) {
             records.add(event);
         }
     }
 
-    /** 查詢全部收款流水。Query all collection flow records. */
+    /**
+     * 查詢全部收款流水。
+     * Query all collection flow records.
+     */
     public List<TransferEvent> listAll() {
         return new ArrayList<>(records);
     }

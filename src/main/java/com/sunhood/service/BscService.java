@@ -40,39 +40,72 @@ public class BscService {
 
     private final BscScanProperties properties;
 
-    /** USDT(BEP-20) 小數位：18（不同於 TRON/SPL 的 6）。USDT(BEP-20) decimals: 18 (unlike 6 for TRON/SPL). */
+    /**
+     * USDT(BEP-20) 小數位：18（不同於 TRON/SPL 的 6）。
+     * USDT(BEP-20) decimals: 18 (unlike 6 for TRON/SPL).
+     */
     private static final int USDT_DECIMALS = 18;
 
-    /** Transfer(address indexed from, address indexed to, uint256 value) 事件話題 0。Transfer event topic0. */
+    /**
+     * Transfer(address indexed from, address indexed to, uint256 value) 事件話題 0。
+     * Transfer event topic0.
+     */
     private static final String TOPIC0_TRANSFER = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef";
 
-    /** EVM 地址格式：0x + 40 位十六進制。EVM address format: 0x + 40 hex chars. */
+    /**
+     * EVM 地址格式：0x + 40 位十六進制。
+     * EVM address format: 0x + 40 hex chars.
+     */
     private static final Pattern ADDRESS_PATTERN = Pattern.compile("^0x[0-9a-fA-F]{40}$");
 
-    /** 瞬時退避基礎時長（期內掃描任務本輪直接跳過）。Transient backoff base duration (scan task skips the round during it). */
+    /**
+     * 瞬時退避基礎時長（期內掃描任務本輪直接跳過）。
+     * Transient backoff base duration (scan task skips the round during it).
+     */
     private static final long RATE_LIMIT_BACKOFF_MS = 15 * 1000L;
 
-    /** 退避時長上限：端點持續不可用時最多每 10 分鐘重試並打一條日誌，避免刷屏。Backoff cap: at most one retry per 10 min when the endpoint stays down. */
+    /**
+     * 退避時長上限：端點持續不可用時最多每 10 分鐘重試並打一條日誌，避免刷屏。
+     * Backoff cap: at most one retry per 10 min when the endpoint stays down.
+     */
     private static final long RATE_LIMIT_BACKOFF_MAX_MS = 10 * 60 * 1000L;
 
-    /** 退避翻倍的最大移位。Max shift for backoff doubling. */
+    /**
+     * 退避翻倍的最大移位。
+     * Max shift for backoff doubling.
+     */
     private static final int MAX_BACKOFF_SHIFT = 6;
 
-    /** 區塊頭緩存容量（blockNumber → 鏈上時間戳）。Block header cache capacity (blockNumber -> on-chain timestamp). */
+    /**
+     * 區塊頭緩存容量（blockNumber → 鏈上時間戳）。
+     * Block header cache capacity (blockNumber -> on-chain timestamp).
+     */
     private static final int BLOCK_TS_CACHE_SIZE = 512;
 
-    /** eth_getLogs topics[2] 單次請求的地址數上限。Max addresses per eth_getLogs topics[2] request. */
+    /**
+     * eth_getLogs topics[2] 單次請求的地址數上限。
+     * Max addresses per eth_getLogs topics[2] request.
+     */
     private static final int TOPIC_ADDRESS_CHUNK_SIZE = 50;
 
     private final RestTemplate restTemplate;
 
-    /** 瞬時退避截止時間（毫秒），0=正常。Transient backoff deadline (ms), 0 = normal. */
+    /**
+     * 瞬時退避截止時間（毫秒），0=正常。
+     * Transient backoff deadline (ms), 0 = normal.
+     */
     private volatile long rateLimitedUntil = 0;
 
-    /** 連續退避次數，用於逐次拉長退避間隔；任意一次成功響應即歸零。Consecutive backoff count; reset on any success. */
+    /**
+     * 連續退避次數，用於逐次拉長退避間隔；任意一次成功響應即歸零。
+     * Consecutive backoff count; reset on any success.
+     */
     private volatile int backoffLevel = 0;
 
-    /** 區塊號 → 區塊時間戳（秒）LRU 緩存。blockNumber -> block timestamp (seconds) LRU cache. */
+    /**
+     * 區塊號 → 區塊時間戳（秒）LRU 緩存。
+     * blockNumber -> block timestamp (seconds) LRU cache.
+     */
     private final LinkedHashMap<Long, Long> blockTsCache = new LinkedHashMap<>(64, 0.75f, true) {
         @Override
         protected boolean removeEldestEntry(Map.Entry<Long, Long> eldest) {
@@ -88,12 +121,18 @@ public class BscService {
         this.restTemplate = new RestTemplate(factory);
     }
 
-    /** 瞬時退避中（掃描任務應跳過本輪，不動游標）。In transient backoff (scan task should skip this round). */
+    /**
+     * 瞬時退避中（掃描任務應跳過本輪，不動游標）。
+     * In transient backoff (scan task should skip this round).
+     */
     public boolean isRateLimited() {
         return System.currentTimeMillis() < rateLimitedUntil;
     }
 
-    /** 單條 BSC 轉賬日誌解析結果。A single parsed BSC transfer log. */
+    /**
+     * 單條 BSC 轉賬日誌解析結果。
+     * A single parsed BSC transfer log.
+     */
     public static class BscTransferLog {
         public String from;
         public String to;
@@ -102,7 +141,10 @@ public class BscService {
         public long blockNumber;
     }
 
-    /** 獲取鏈頭區塊高度（eth_blockNumber）。Get latest block number (eth_blockNumber). */
+    /**
+     * 獲取鏈頭區塊高度（eth_blockNumber）。
+     * Get latest block number (eth_blockNumber).
+     */
     public long getLatestBlockNumber() {
         JSONObject resp = rpcCall("eth_blockNumber", new JSONArray());
         if (resp == null) {
@@ -143,7 +185,10 @@ public class BscService {
         return result;
     }
 
-    /** 查詢指定區塊的鏈上時間戳（秒，eth_getBlockByNumber，帶 LRU 緩存）。Get a block's on-chain timestamp (seconds, with LRU cache). */
+    /**
+     * 查詢指定區塊的鏈上時間戳（秒，eth_getBlockByNumber，帶 LRU 緩存）。
+     * Get a block's on-chain timestamp (seconds, with LRU cache).
+     */
     public Long getBlockTimestamp(long blockNumber) {
         Long cached;
         synchronized (blockTsCache) {
@@ -177,12 +222,18 @@ public class BscService {
         return ts;
     }
 
-    /** 校驗 BSC 地址格式（0x + 40 hex）。Validate BSC address format. */
+    /**
+     * 校驗 BSC 地址格式（0x + 40 hex）。
+     * Validate BSC address format.
+     */
     public boolean isValidAddress(String address) {
         return address != null && ADDRESS_PATTERN.matcher(address.trim()).matches();
     }
 
-    /** 地址歸一化：trim + toLowerCase。Normalize address: trim + toLowerCase. */
+    /**
+     * 地址歸一化：trim + toLowerCase。
+     * Normalize address: trim + toLowerCase.
+     */
     public String normalizeAddress(String address) {
         if (address == null || address.trim().isEmpty()) {
             return null;
@@ -250,7 +301,10 @@ public class BscService {
         return wallets;
     }
 
-    /** 解析單條 Transfer 日誌。Parse a single Transfer log. */
+    /**
+     * 解析單條 Transfer 日誌。
+     * Parse a single Transfer log.
+     */
     private BscTransferLog parseLog(JSONObject logItem) {
         try {
             if (logItem == null || Boolean.TRUE.equals(logItem.getBoolean("removed"))) {
@@ -288,7 +342,10 @@ public class BscService {
         }
     }
 
-    /** JSON-RPC 調用（transport/HTTP 層失敗返回 null；協議層 error 由調用方判斷）。JSON-RPC call (transport failure returns null; protocol error handled by caller). */
+    /**
+     * JSON-RPC 調用（transport/HTTP 層失敗返回 null；協議層 error 由調用方判斷）。
+     * JSON-RPC call (transport failure returns null; protocol error handled by caller).
+     */
     private JSONObject rpcCall(String method, JSONArray params) {
         JSONObject body = new JSONObject();
         body.put("jsonrpc", "2.0");
@@ -324,13 +381,19 @@ public class BscService {
         }
     }
 
-    /** 任意一次成功響應即認為限流狀態已恢復。Any successful response resets the rate-limit state. */
+    /**
+     * 任意一次成功響應即認為限流狀態已恢復。
+     * Any successful response resets the rate-limit state.
+     */
     private void onRpcSuccess() {
         rateLimitedUntil = 0;
         backoffLevel = 0;
     }
 
-    /** 進入並加深瞬時退避：15s → 30s → 60s …… 封頂 {@link #RATE_LIMIT_BACKOFF_MAX_MS}。Enter/deepen transient backoff up to the cap. */
+    /**
+     * 進入並加深瞬時退避：15s → 30s → 60s …… 封頂 {@link #RATE_LIMIT_BACKOFF_MAX_MS}。
+     * Enter/deepen transient backoff up to the cap.
+     */
     private void markLimited(String message) {
         long backoffMs = Math.min(RATE_LIMIT_BACKOFF_MS << Math.min(backoffLevel, MAX_BACKOFF_SHIFT),
                 RATE_LIMIT_BACKOFF_MAX_MS);
@@ -339,14 +402,20 @@ public class BscService {
         log.warn(message + ", backoff " + backoffMs + "ms");
     }
 
-    /** 記錄 JSON-RPC 協議層錯誤（HTTP 200 但響應體帶 error）。Report a JSON-RPC protocol-level error. */
+    /**
+     * 記錄 JSON-RPC 協議層錯誤（HTTP 200 但響應體帶 error）。
+     * Report a JSON-RPC protocol-level error.
+     */
     private void reportRpcError(String method, Object error, String context) {
         String where = context == null || context.isEmpty() ? "" : ", " + context;
         markLimited("bsc " + method + (isLimitError(error) ? " limited" : " failed")
                 + where + ", error=" + error);
     }
 
-    /** 是否屬於「重試無用、需要退避」的限額類錯誤。Whether the error is a "retry useless, need backoff" limit-class error. */
+    /**
+     * 是否屬於「重試無用、需要退避」的限額類錯誤。
+     * Whether the error is a "retry useless, need backoff" limit-class error.
+     */
     private static boolean isLimitError(Object error) {
         if (error == null) {
             return false;
@@ -373,12 +442,18 @@ public class BscService {
         }
     }
 
-    /** 地址左補 0 填充為 32 字節 topic 值（小寫）。Left-pad an address to a 32-byte topic value (lower-case). */
+    /**
+     * 地址左補 0 填充為 32 字節 topic 值（小寫）。
+     * Left-pad an address to a 32-byte topic value (lower-case).
+     */
     private static String padAddressToTopic(String address) {
         return "0x" + "0".repeat(24) + address.substring(2);
     }
 
-    /** topics 值（32 字節 hex）取後 40 位還原為地址（小寫）。Recover the address from the last 40 hex chars of a topic. */
+    /**
+     * topics 值（32 字節 hex）取後 40 位還原為地址（小寫）。
+     * Recover the address from the last 40 hex chars of a topic.
+     */
     private static String topicToAddress(String topic) {
         if (topic == null || topic.length() < 40) {
             return null;

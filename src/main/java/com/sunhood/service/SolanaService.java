@@ -43,32 +43,54 @@ public class SolanaService {
 
     private static final int USDT_DECIMALS = 6;
 
-    /** PDA 派生哈希後綴（Solana 規範）。PDA derivation hash suffix (Solana spec). */
+    /**
+     * PDA 派生哈希後綴（Solana 規範）。
+     * PDA derivation hash suffix (Solana spec).
+     */
     private static final byte[] PDA_MARKER = "ProgramDerivedAddress".getBytes(StandardCharsets.UTF_8);
 
-    /** 批量 RPC：簽名查詢單批最大條目數。Batch RPC: max signatures-query items per batch. */
+    /**
+     * 批量 RPC：簽名查詢單批最大條目數。
+     * Batch RPC: max signatures-query items per batch.
+     */
     private static final int SIG_BATCH_MAX_ITEMS = 50;
 
-    /** 批量 RPC：交易詳情單批最大條目數。Batch RPC: max transaction-detail items per batch. */
+    /**
+     * 批量 RPC：交易詳情單批最大條目數。
+     * Batch RPC: max transaction-detail items per batch.
+     */
     private static final int TX_BATCH_MAX_ITEMS = 20;
 
-    /** 普通 429 瞬時限流退避時長。Transient 429 backoff duration. */
+    /**
+     * 普通 429 瞬時限流退避時長。
+     * Transient 429 backoff duration.
+     */
     private static final long RATE_LIMIT_BACKOFF_MS = 15 * 1000L;
 
-    /** Base58 編碼字符表。Base58 alphabet. */
+    /**
+     * Base58 編碼字符表。
+     * Base58 alphabet.
+     */
     private static final String BASE58_ALPHABET = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
 
-    // ed25519 曲線參數：p = 2^255 - 19，d = -121665/121666 mod p。ed25519 curve parameters.
+    // ed25519 曲線參數：p = 2^255 - 19，d = -121665/121666 mod p。
+    // ed25519 curve parameters.
     private static final BigInteger ED25519_P = BigInteger.TWO.pow(255).subtract(BigInteger.valueOf(19));
     private static final BigInteger ED25519_D = BigInteger.valueOf(-121665)
             .multiply(BigInteger.valueOf(121666).modInverse(ED25519_P)).mod(ED25519_P);
 
     private final RestTemplate restTemplate;
 
-    /** 429 分類狀態：瞬時退避截止時間（毫秒），0=正常。Transient backoff deadline (ms), 0 = normal. */
+    /**
+     * 429 分類狀態：瞬時退避截止時間（毫秒），0=正常。
+     * Transient backoff deadline (ms), 0 = normal.
+     */
     private volatile long rateLimitedUntil = 0;
 
-    /** 429 分類狀態：免費檔 credits 耗盡標誌（請求被拒直到額度重置，持續重試無意義）。Credits-exhausted flag. */
+    /**
+     * 429 分類狀態：免費檔 credits 耗盡標誌（請求被拒直到額度重置，持續重試無意義）。
+     * Credits-exhausted flag.
+     */
     private volatile boolean creditsExhausted = false;
 
     public SolanaService(SolanaScanProperties properties) {
@@ -79,29 +101,42 @@ public class SolanaService {
         this.restTemplate = new RestTemplate(factory);
     }
 
-    /** 瞬時限流中（掃描任務應跳過本輪，不動游標）。In transient rate-limit (scan task should skip this round). */
+    /**
+     * 瞬時限流中（掃描任務應跳過本輪，不動游標）。
+     * In transient rate-limit (scan task should skip this round).
+     */
     public boolean isRateLimited() {
         return System.currentTimeMillis() < rateLimitedUntil;
     }
 
-    /** credits 耗盡（掃描任務應全局暫停；一次成功調用後自動恢復）。Credits exhausted (scan should pause globally; recovers on success). */
+    /**
+     * credits 耗盡（掃描任務應全局暫停；一次成功調用後自動恢復）。
+     * Credits exhausted (scan should pause globally; recovers on success).
+     */
     public boolean isCreditsExhausted() {
         return creditsExhausted;
     }
 
-    /** 單筆交易查詢結果。Single transaction query result. */
+    /**
+     * 單筆交易查詢結果。
+     * Single transaction query result.
+     */
     public static class TxQueryResult {
         public JSONObject tx;
         public boolean rpcFailed;
     }
 
     /**
-     * 查詢某個地址（ATA）的新增簽名。getSignaturesForAddress 返回按 slot 倒序（最新在前）。
+     * 查詢某個地址（ATA）的新增簽名。
+     * getSignaturesForAddress 返回按 slot 倒序（最新在前）。
      * Query new signatures for an address (ATA). getSignaturesForAddress returns newest-first.
      *
-     * @param untilSig  只返回比該簽名更新的交易（游標）；null 表示從鏈頭開始。Only newer than this signature; null = from head.
-     * @param beforeSig 從該簽名向更舊方向搜索（翻頁用）；null 表示不限。Search older from this signature; null = unlimited.
-     * @return 簽名條目列表（newest first）；null 表示 RPC 失敗。Signature items (newest first); null = RPC failure.
+     * @param untilSig  只返回比該簽名更新的交易（游標）；null 表示從鏈頭開始。
+     * Only newer than this signature; null = from head.
+     * @param beforeSig 從該簽名向更舊方向搜索（翻頁用）；null 表示不限。
+     * Search older from this signature; null = unlimited.
+     * @return 簽名條目列表（newest first）；null 表示 RPC 失敗。
+     * Signature items (newest first); null = RPC failure.
      */
     public List<JSONObject> getSignaturesForAddress(String address, String untilSig, String beforeSig, int limit) {
         JSONObject config = new JSONObject();
@@ -125,7 +160,10 @@ public class SolanaService {
         return extractSignatureItems(resp.getJSONArray("result"));
     }
 
-    /** 查詢單筆交易詳情（jsonParsed 編碼）。Query a single transaction detail (jsonParsed). */
+    /**
+     * 查詢單筆交易詳情（jsonParsed 編碼）。
+     * Query a single transaction detail (jsonParsed).
+     */
     public TxQueryResult getTransaction(String signature) {
         TxQueryResult result = new TxQueryResult();
         JSONObject config = new JSONObject();
@@ -150,7 +188,8 @@ public class SolanaService {
      * Query new signatures for multiple ATAs in a JSON-RPC batch.
      *
      * @return ATA -> 簽名條目（newest first）；key 缺失表示該條目查詢失敗；
-     *         整體返回 null 表示 batch HTTP 失敗（調用方應降級逐個查詢）。null = batch HTTP failure (fall back to per-ATA).
+     * 整體返回 null 表示 batch HTTP 失敗（調用方應降級逐個查詢）。
+     * null = batch HTTP failure (fall back to per-ATA).
      */
     public Map<String, List<JSONObject>> getSignaturesForAddressBatch(Map<String, String> ataUntilMap, int limit) {
         Map<String, List<JSONObject>> result = new HashMap<>();
@@ -195,7 +234,10 @@ public class SolanaService {
         return result;
     }
 
-    /** 批量查詢交易詳情（JSON-RPC batch，jsonParsed 編碼）。Query transaction details in a batch. */
+    /**
+     * 批量查詢交易詳情（JSON-RPC batch，jsonParsed 編碼）。
+     * Query transaction details in a batch.
+     */
     public Map<String, TxQueryResult> getTransactionBatch(Collection<String> signatures) {
         List<String> sigList = new ArrayList<>(signatures);
         Map<String, TxQueryResult> result = new HashMap<>();
@@ -243,7 +285,8 @@ public class SolanaService {
      * 解析一筆交易中指定錢包的 USDT 淨增額度（按 pre/postTokenBalances 差值聚合）。
      * Parse the net USDT inflow for a wallet in a transaction (aggregated from pre/postTokenBalances deltas).
      *
-     * @return 淨增金額（6 位小數）；無淨增返回 null。Net amount (6 decimals); null if none.
+     * @return 淨增金額（6 位小數）；無淨增返回 null。
+     * Net amount (6 decimals); null if none.
      */
     public BigDecimal parseIncomingUsdt(JSONObject txResult, String wallet) {
         if (txResult == null || wallet == null) {
@@ -330,7 +373,10 @@ public class SolanaService {
         return null;
     }
 
-    /** 校驗 Solana 地址（base58 解碼後 32 字節公鑰）。Validate Solana address (32-byte public key after base58 decode). */
+    /**
+     * 校驗 Solana 地址（base58 解碼後 32 字節公鑰）。
+     * Validate Solana address (32-byte public key after base58 decode).
+     */
     public boolean isValidAddress(String address) {
         if (address == null) {
             return false;
@@ -343,7 +389,10 @@ public class SolanaService {
         return decoded != null && decoded.length == 32;
     }
 
-    /** 地址歸一化：Solana 地址大小寫敏感，僅 trim。Normalize address: Solana is case-sensitive, trim only. */
+    /**
+     * 地址歸一化：Solana 地址大小寫敏感，僅 trim。
+     * Normalize address: Solana is case-sensitive, trim only.
+     */
     public String normalizeAddress(String address) {
         if (address == null || address.trim().isEmpty()) {
             return null;
@@ -353,7 +402,10 @@ public class SolanaService {
 
     // ==================== 內部方法 / Internal methods ====================
 
-    /** 429 響應分類：含額度關鍵字判為 credits 耗盡（全局停掃），否則普通限流短退避。Classify 429 responses. */
+    /**
+     * 429 響應分類：含額度關鍵字判為 credits 耗盡（全局停掃），否則普通限流短退避。
+     * Classify 429 responses.
+     */
     private void onRateLimited(String body) {
         if (body != null && (body.toLowerCase().contains("credit") || body.contains("quota"))) {
             if (!creditsExhausted) {
@@ -383,7 +435,8 @@ public class SolanaService {
             try {
                 map.put(item.getIntValue("accountIndex"), new BigInteger(ui.getString("amount")));
             } catch (Exception ignore) {
-                // 單個條目異常不影響整體解析。A single bad entry does not affect the whole parse.
+                // 單個條目異常不影響整體解析。
+                // A single bad entry does not affect the whole parse.
             }
         }
         return map;
@@ -420,7 +473,10 @@ public class SolanaService {
         }
     }
 
-    /** 任意一次成功響應即認為限流/額度狀態已恢復。Any success resets rate-limit/credits state. */
+    /**
+     * 任意一次成功響應即認為限流/額度狀態已恢復。
+     * Any success resets rate-limit/credits state.
+     */
     private void onRpcSuccess() {
         rateLimitedUntil = 0;
         if (creditsExhausted) {
@@ -429,7 +485,10 @@ public class SolanaService {
         }
     }
 
-    /** JSON-RPC batch 調用：請求體為數組，響應可能亂序，按 id 對齊。JSON-RPC batch call: aligns responses by id. */
+    /**
+     * JSON-RPC batch 調用：請求體為數組，響應可能亂序，按 id 對齊。
+     * JSON-RPC batch call: aligns responses by id.
+     */
     private Map<Integer, JSONObject> rpcBatchCall(JSONArray bodies) {
         if (bodies == null || bodies.isEmpty()) {
             return new HashMap<>();
@@ -496,7 +555,10 @@ public class SolanaService {
         return list;
     }
 
-    /** ed25519 曲線點校驗：壓縮公鑰 (y, sign) 能否解出合法 x。ed25519 on-curve check for a compressed public key. */
+    /**
+     * ed25519 曲線點校驗：壓縮公鑰 (y, sign) 能否解出合法 x。
+     * ed25519 on-curve check for a compressed public key.
+     */
     private static boolean isOnCurve(byte[] key) {
         if (key == null || key.length != 32) {
             return false;
@@ -521,7 +583,10 @@ public class SolanaService {
         return sqrtMod(x2) != null;
     }
 
-    /** 模 p 平方根（p ≡ 5 mod 8）。Modular square root for p ≡ 5 mod 8. */
+    /**
+     * 模 p 平方根（p ≡ 5 mod 8）。
+     * Modular square root for p ≡ 5 mod 8.
+     */
     private static BigInteger sqrtMod(BigInteger a) {
         if (a.signum() == 0) {
             return BigInteger.ZERO;

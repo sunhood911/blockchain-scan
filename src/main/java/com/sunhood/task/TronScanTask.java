@@ -40,7 +40,10 @@ import java.util.concurrent.ConcurrentHashMap;
 @Component
 public class TronScanTask {
 
-    /** 單輪最大翻頁數（每頁 200 條），限制單輪請求量與配額。Max pages per round (200/page), capping per-round request volume and quota. */
+    /**
+     * 單輪最大翻頁數（每頁 200 條），限制單輪請求量與配額。
+     * Max pages per round (200/page), capping per-round request volume and quota.
+     */
     private static final int MAX_EVENT_PAGES_PER_ROUND = 10;
 
     /**
@@ -66,19 +69,34 @@ public class TronScanTask {
     private final WatchWalletProvider watchWalletProvider;
     private final TransferRecordStore transferRecordStore;
 
-    /** 內存中的掃描進度：已處理事件的鏈上時間戳毫秒（-1 表示未初始化）。In-memory scan progress: on-chain timestamp ms of the last processed event (-1 = uninitialized). */
+    /**
+     * 內存中的掃描進度：已處理事件的鏈上時間戳毫秒（-1 表示未初始化）。
+     * In-memory scan progress: on-chain timestamp ms of the last processed event (-1 = uninitialized).
+     */
     private volatile long lastEventTs = -1;
 
-    /** 上一輪是否處於「進度過舊截斷」狀態：跳過區間只在截斷開始時告警一次。Whether last round was in the "progress-too-stale clamp" state: warn only once when clamping begins. */
+    /**
+     * 上一輪是否處於「進度過舊截斷」狀態：跳過區間只在截斷開始時告警一次。
+     * Whether last round was in the "progress-too-stale clamp" state: warn only once when clamping begins.
+     */
     private volatile boolean progressClamped = false;
 
-    /** 任務創建時間：進度尚未初始化期間的停擺計時原點。Task creation time: the stall-timing origin while progress is not yet initialized. */
+    /**
+     * 任務創建時間：進度尚未初始化期間的停擺計時原點。
+     * Task creation time: the stall-timing origin while progress is not yet initialized.
+     */
     private final long taskCreatedAt = System.currentTimeMillis();
 
-    /** 下一輪允許掃描的時間（毫秒）；0=立即可掃（追趕中或未初始化）。Earliest time the next round may scan (ms); 0 = scan immediately (catching up or uninitialized). */
+    /**
+     * 下一輪允許掃描的時間（毫秒）；0=立即可掃（追趕中或未初始化）。
+     * Earliest time the next round may scan (ms); 0 = scan immediately (catching up or uninitialized).
+     */
     private volatile long nextScanNotBefore = 0;
 
-    /** 已處理交易哈希（進度回退/邊界重疊時避免重複回調）。Processed tx hashes (avoids duplicate callbacks on progress rollback / boundary overlap). */
+    /**
+     * 已處理交易哈希（進度回退/邊界重疊時避免重複回調）。
+     * Processed tx hashes (avoids duplicate callbacks on progress rollback / boundary overlap).
+     */
     private final Set<String> processedTxHashes = ConcurrentHashMap.newKeySet();
 
     public TronScanTask(TronGridService tronGridService,
@@ -173,7 +191,8 @@ public class TronScanTask {
             for (TransferEvent event : result.events) {
                 if (event.getTo() != null && wallets.contains(event.getTo())) {
                     if (event.getTxHash() != null && processedTxHashes.add(event.getTxHash())) {
-                        // 記錄收款流水（供查詢接口使用）。Record the collection flow (for the query API).
+                        // 記錄收款流水（供查詢接口使用）。
+                        // Record the collection flow (for the query API).
                         transferRecordStore.add(event);
                         notifyListeners(event);
                         matched++;
@@ -241,7 +260,10 @@ public class TronScanTask {
         return Math.max(0, System.currentTimeMillis() - SAFETY_LAG_MS - last);
     }
 
-    /** 回溯/截斷窗口（毫秒）。Back-scan / clamp window (ms). */
+    /**
+     * 回溯/截斷窗口（毫秒）。
+     * Back-scan / clamp window (ms).
+     */
     private long backScanMs() {
         return properties.getBackScanMinutes() * 60 * 1000L;
     }

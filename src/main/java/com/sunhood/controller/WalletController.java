@@ -74,7 +74,10 @@ public class WalletController {
         return resp;
     }
 
-    /** 各鏈當前監聽錢包快照。Snapshot of watched wallets per chain. */
+    /**
+     * 各鏈當前監聽錢包快照。
+     * Snapshot of watched wallets per chain.
+     */
     private Map<String, Object> walletSnapshot() {
         Map<String, Object> snapshot = new LinkedHashMap<>();
         for (Chain chain : Chain.values()) {
@@ -83,7 +86,10 @@ public class WalletController {
         return snapshot;
     }
 
-    /** 按各鏈格式歸一查詢錢包，便於與入庫的收款地址精確匹配。Normalize query wallets per chain for exact matching. */
+    /**
+     * 按各鏈格式歸一查詢錢包，便於與入庫的收款地址精確匹配。
+     * Normalize query wallets per chain for exact matching.
+     */
     private Map<Chain, List<String>> normalizeFilters(Map<Chain, List<String>> chains) {
         Map<Chain, List<String>> normalized = new LinkedHashMap<>();
         if (chains == null) {

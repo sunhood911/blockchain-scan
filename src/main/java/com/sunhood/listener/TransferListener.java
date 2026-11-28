@@ -3,7 +3,8 @@ package com.sunhood.listener;
 import com.sunhood.model.TransferEvent;
 
 /**
- * 鏈上賬號變動監聽器。On-chain account-change listener.
+ * 鏈上賬號變動監聽器。
+ * On-chain account-change listener.
  * <p>
  * 當 {@code tron.watch-wallets} 中配置的地址收到 USDT(TRC20) 入賬時，
  * 掃描任務會對每一條命中的入賬回調 {@link #onTransfer(TransferEvent)}。
@@ -21,7 +22,8 @@ import com.sunhood.model.TransferEvent;
 public interface TransferListener {
 
     /**
-     * 收到一筆監聽地址的 USDT 入賬。Called when a watched address receives a USDT incoming transfer.
+     * 收到一筆監聽地址的 USDT 入賬。
+     * Called when a watched address receives a USDT incoming transfer.
      *
      * @param event 已解析的轉賬事件（金額為 USDT 數量，地址為 base58 格式）。
      *              The parsed transfer event (amount in USDT units, addresses in base58 format).

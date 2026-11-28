@@ -53,13 +53,22 @@ public class SolanaScanTask {
     private final TransferRecordStore transferRecordStore;
     private final List<TransferListener> transferListeners;
 
-    /** ATA → 最近一次已處理的簽名游標。ATA -> last processed signature cursor. */
+    /**
+     * ATA → 最近一次已處理的簽名游標。
+     * ATA -> last processed signature cursor.
+     */
     private final Map<String, String> cursorCache = new ConcurrentHashMap<>();
 
-    /** 錢包級運行時狀態（熔斷用）。Per-wallet runtime state (for fusing). */
+    /**
+     * 錢包級運行時狀態（熔斷用）。
+     * Per-wallet runtime state (for fusing).
+     */
     private final Map<String, WalletRuntime> runtimeMap = new HashMap<>();
 
-    /** 已處理交易簽名（去重）。Processed signatures (dedup). */
+    /**
+     * 已處理交易簽名（去重）。
+     * Processed signatures (dedup).
+     */
     private final Set<String> processedTxHashes = ConcurrentHashMap.newKeySet();
 
     private volatile long lastCreditsAlarmAt = 0;
@@ -232,7 +241,10 @@ public class SolanaScanTask {
         }
     }
 
-    /** 單 ATA 一輪掃描結果。Single-ATA scan result. */
+    /**
+     * 單 ATA 一輪掃描結果。
+     * Single-ATA scan result.
+     */
     private static class ScanResult {
         int related;
         int matched;
@@ -241,7 +253,10 @@ public class SolanaScanTask {
         boolean failed;
     }
 
-    /** 一輪掃描中的錢包上下文。Wallet context in a round. */
+    /**
+     * 一輪掃描中的錢包上下文。
+     * Wallet context in a round.
+     */
     private static class WalletCtx {
         final String wallet;
         final String ata;
@@ -256,13 +271,19 @@ public class SolanaScanTask {
         }
     }
 
-    /** 錢包級運行時狀態（僅熔斷生效期間影響調度）。Per-wallet runtime state. */
+    /**
+     * 錢包級運行時狀態（僅熔斷生效期間影響調度）。
+     * Per-wallet runtime state.
+     */
     private static class WalletRuntime {
         int fullRounds = 0;
         long cooldownUntil = 0;
     }
 
-    /** 拉滿輪計次：連續達閾值時熔斷，冷卻期內退出輪詢。Count full rounds; fuse when the threshold is hit. */
+    /**
+     * 拉滿輪計次：連續達閾值時熔斷，冷卻期內退出輪詢。
+     * Count full rounds; fuse when the threshold is hit.
+     */
     private void recordFullRound(WalletCtx ctx) {
         SolanaScanProperties.Scan scan = solanaScanProperties.getScan();
         SolanaScanProperties.Fuse fuse = scan.getFuse();
@@ -275,7 +296,10 @@ public class SolanaScanTask {
         }
     }
 
-    /** 掃描單個 ATA（串行兜底路徑）：拉取游標之後的新簽名（含翻頁/回溯），逐筆查詢並解析入賬。Scan a single ATA (sequential fallback). */
+    /**
+     * 掃描單個 ATA（串行兜底路徑）：拉取游標之後的新簽名（含翻頁/回溯），逐筆查詢並解析入賬。
+     * Scan a single ATA (sequential fallback).
+     */
     private ScanResult scanOneAta(String wallet, String ata) {
         ScanResult result = new ScanResult();
         String cursor = cursorCache.getOrDefault(ata, "");
@@ -304,7 +328,11 @@ public class SolanaScanTask {
         return processEntries(wallet, ata, cursor, entries, null);
     }
 
-    /** 從舊到新解析簽名條目：提取 USDT 入賬、記錄並推進游標。txMap 非空時復用批量預取詳情。Parse entries oldest-to-newest. */
+    /**
+     * 從舊到新解析簽名條目：提取 USDT 入賬、記錄並推進游標。
+     * txMap 非空時復用批量預取詳情。
+     * Parse entries oldest-to-newest.
+     */
     private ScanResult processEntries(String wallet, String ata, String cursor,
                                       List<JSONObject> entries, Map<String, SolanaService.TxQueryResult> txMap) {
         ScanResult result = new ScanResult();
@@ -357,7 +385,10 @@ public class SolanaScanTask {
         return result;
     }
 
-    /** 拉取比游標更新的簽名（newest first 分頁）。Fetch signatures newer than the cursor (newest-first paging). */
+    /**
+     * 拉取比游標更新的簽名（newest first 分頁）。
+     * Fetch signatures newer than the cursor (newest-first paging).
+     */
     private List<JSONObject> fetchSignaturesSince(String ata, String cursor, boolean[] firstPageFull) {
         List<JSONObject> collected = new ArrayList<>();
         String before = null;
@@ -381,7 +412,10 @@ public class SolanaScanTask {
         return collected;
     }
 
-    /** 首次掃描：從鏈頭向更舊方向回溯，收集時間 &gt;= minTs 的簽名。First scan: back-scan from head, collect signatures with time >= minTs. */
+    /**
+     * 首次掃描：從鏈頭向更舊方向回溯，收集時間 &gt;= minTs 的簽名。
+     * First scan: back-scan from head, collect signatures with time >= minTs.
+     */
     private List<JSONObject> fetchBackscanSignatures(String ata, long minTs) {
         List<JSONObject> collected = new ArrayList<>();
         String before = null;
@@ -424,7 +458,10 @@ public class SolanaScanTask {
         }
     }
 
-    /** 提取手續費支付者（通常即發起轉賬的錢包地址）。Extract the fee payer (usually the sender). */
+    /**
+     * 提取手續費支付者（通常即發起轉賬的錢包地址）。
+     * Extract the fee payer (usually the sender).
+     */
     private String extractFeePayer(JSONObject tx) {
         try {
             JSONArray accountKeys = tx.getJSONObject("transaction")

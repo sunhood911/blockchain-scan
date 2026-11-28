@@ -11,7 +11,10 @@ import java.security.MessageDigest;
  */
 public final class TronAddressUtil {
 
-    /** Base58 編碼字符表。Base58 encoding alphabet. */
+    /**
+     * Base58 編碼字符表。
+     * Base58 encoding alphabet.
+     */
     private static final String BASE58_ALPHABET = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
 
     private TronAddressUtil() {
@@ -83,7 +86,8 @@ public final class TronAddressUtil {
             sb.append(BASE58_ALPHABET.charAt(divmod[1].intValue()));
             num = divmod[0];
         }
-        // 前導零字節對應字符 '1'。Leading zero bytes map to the character '1'.
+        // 前導零字節對應字符 '1'。
+        // Leading zero bytes map to the character '1'.
         for (byte b : input) {
             if (b == 0) {
                 sb.append(BASE58_ALPHABET.charAt(0));

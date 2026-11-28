@@ -331,7 +331,7 @@ src/main/java/com/sunhood/
 
 ## Repository Description
 
-> A minimal multi-chain **USDT payment scanner** for **TRON (TRC20)**, **BSC (BEP-20)** and **Solana (SPL)**. It watches wallets, detects incoming USDT transfers, stores them in memory and dispatches each event to a pluggable `TransferListener`. Built with Spring Boot 4 and Java 21. Includes batch add/query REST APIs, exponential backoff, 429 rate-limit handling and a high-frequency wallet fuse.
+> Multi-chain USDT scanner for TRON, BSC and Solana — watches wallets and dispatches incoming transfers to a pluggable listener. Spring Boot 4 + Java 21.
 
 ## Topics
 
