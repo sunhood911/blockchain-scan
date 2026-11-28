@@ -1,6 +1,6 @@
-package com.tronscan.listener;
+package com.sunhood.listener;
 
-import com.tronscan.model.TransferEvent;
+import com.sunhood.model.TransferEvent;
 
 /**
  * 鏈上賬號變動監聽器。On-chain account-change listener.

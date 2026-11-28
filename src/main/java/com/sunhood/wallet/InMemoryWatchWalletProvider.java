@@ -1,7 +1,6 @@
-package com.tronscan.wallet;
+package com.sunhood.wallet;
 
-import com.tronscan.config.TronScanProperties;
-import com.tronscan.util.TronAddressUtil;
+import com.sunhood.config.TronScanProperties;
 import jakarta.annotation.PostConstruct;
 import org.springframework.stereotype.Component;
 
@@ -12,8 +11,10 @@ import java.util.concurrent.ConcurrentHashMap;
 /**
  * {@link WatchWalletProvider} 的內存實現：持有需要核銷的錢包地址集合，
  * 啟動時從配置 {@code tron.watch-wallets} 初始化，運行時可通過 API 動態增刪。
+ * 地址僅做 trim 存儲，由各鏈掃描任務按各自格式過濾與歸一（Tron/BSC/Solana 地址格式不同）。
  * In-memory implementation of {@link WatchWalletProvider}: holds the watched wallet address set,
  * initialized from {@code tron.watch-wallets} at startup, and mutable at runtime via the API.
+ * Addresses are stored trimmed only; each chain's scan task filters/normalizes by its own format.
  */
 @Component
 public class InMemoryWatchWalletProvider implements WatchWalletProvider {
@@ -36,11 +37,11 @@ public class InMemoryWatchWalletProvider implements WatchWalletProvider {
         return Set.copyOf(wallets);
     }
 
-    /** 新增一個錢包地址（自動歸一為 base58）。Add one wallet address (auto-normalized to base58). */
+    /** 新增一個錢包地址（僅 trim；各鏈任務自行歸一）。Add one wallet address (trim only; each chain normalizes on its own). */
     public void addWallet(String address) {
-        String normalized = TronAddressUtil.normalizeAddress(address);
-        if (normalized != null) {
-            wallets.add(normalized);
+        String trimmed = address == null ? null : address.trim();
+        if (trimmed != null && !trimmed.isEmpty()) {
+            wallets.add(trimmed);
         }
     }
 
@@ -62,7 +63,7 @@ public class InMemoryWatchWalletProvider implements WatchWalletProvider {
 
     /** 移除一個錢包地址。Remove one wallet address. */
     public boolean removeWallet(String address) {
-        String normalized = TronAddressUtil.normalizeAddress(address);
-        return normalized != null && wallets.remove(normalized);
+        String trimmed = address == null ? null : address.trim();
+        return trimmed != null && !trimmed.isEmpty() && wallets.remove(trimmed);
     }
 }

@@ -1,4 +1,4 @@
-package com.tronscan.model;
+package com.sunhood.model;
 
 import lombok.Value;
 
