@@ -6,6 +6,7 @@ import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.CopyOnWriteArrayList;
 
 /**
@@ -29,11 +30,19 @@ public class TransferRecordStore {
         return new ArrayList<>(records);
     }
 
-    /** 按鏈與收款錢包過濾（參數均可空）。Filter by chain and/or wallet (both nullable). */
-    public List<TransferEvent> list(Chain chain, String wallet) {
+    /**
+     * 按「鏈 → 收款錢包集合」批量過濾（空則返回全部）。
+     * Filter by "chain -> recipient wallets" (empty map returns all).
+     */
+    public List<TransferEvent> listByChainWallets(Map<Chain, List<String>> chainWallets) {
+        if (chainWallets == null || chainWallets.isEmpty()) {
+            return listAll();
+        }
         return records.stream()
-                .filter(e -> chain == null || chain == e.getChain())
-                .filter(e -> wallet == null || wallet.equals(e.getTo()))
+                .filter(e -> {
+                    List<String> wallets = chainWallets.get(e.getChain());
+                    return wallets != null && wallets.contains(e.getTo());
+                })
                 .toList();
     }
 }
